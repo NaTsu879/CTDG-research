@@ -25,6 +25,9 @@ from models.CRAFTV8 import CRAFTV8
 from models.CRAFTV9 import CRAFTV9
 from models.CRAFTV11 import CRAFTV11
 from models.CRAFTV12 import CRAFTV12
+from models.CRAFTV13 import CRAFTV13
+from models.CRAFTV14 import CRAFTV14
+from models.CRAFT_MAA import CRAFT_MAA
 from models.CRAFTV10 import CRAFTV10
 from models.modules import MergeLayer, MulMergeLayer, BPRLoss
 from utils.utils import set_random_seed, convert_to_gpu, get_parameter_sizes, create_optimizer
@@ -39,7 +42,7 @@ from models.SASRec import SASRec
 from models.SGNNHN import SGNNHN
 def train_epoch(model, args, logger, epoch, train_idx_data_loader, train_neighbor_sampler, train_neg_edge_sampler, train_data, optimizer, loss_func, full_neighbor_sampler, val_data, val_idx_data_loader, val_neg_edge_sampler, full_data):
         model.train()
-        if args.model_name not in ['CRAFT', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12']:
+        if args.model_name not in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14']:
             model[0].set_neighbor_sampler(train_neighbor_sampler)
         
         if args.model_name in ['JODIE', 'DyRep', 'TGN']:
@@ -128,7 +131,7 @@ def train_epoch(model, args, logger, epoch, train_idx_data_loader, train_neighbo
                 batch_dst_node_embeddings = dst_node_embeddings[:len(pos_item)]
                 batch_neg_dst_node_embeddings = dst_node_embeddings[len(pos_item):]
                 batch_neg_src_node_embeddings = batch_src_node_embeddings
-            elif args.model_name in ['CRAFT', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12']:
+            elif args.model_name in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14']:
                 src_neighb_seq, src_neighb_edge_ids, src_neighb_interact_times = train_neighbor_sampler.get_historical_neighbors_left(node_ids=batch_src_node_ids, node_interact_times=batch_node_interact_times, num_neighbors=args.num_neighbors)
                 neighbor_num=(src_neighb_seq!=0).sum(axis=1)
                 if neighbor_num.sum() == 0:
@@ -168,7 +171,7 @@ def train_epoch(model, args, logger, epoch, train_idx_data_loader, train_neighbo
                                                                 **craftv5_inputs)
             else:
                 raise ValueError(f"Wrong value for model_name {args.model_name}!")
-            if args.model_name not in ['CRAFT', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12']:
+            if args.model_name not in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14']:
                 if args.loss in ['BPR']:
                     positive_probabilities = model[1](
                         input_1=batch_src_node_embeddings, input_2=batch_dst_node_embeddings).squeeze(dim=-1)
@@ -275,6 +278,9 @@ def get_model(args, train_data, node_raw_features, edge_raw_features, train_neig
         dynamic_backbone = SGNNHN(args.embedding_size, args.step, args.device, args.scale, args.item_size, args.dropout, args.num_neighbors, loss_type=args.loss)
     elif args.model_name in ['CRAFT']:
         dynamic_backbone = CRAFT(args.num_layers, args.num_heads, args.embedding_size, args.hidden_dropout, args.attn_dropout_prob, args.hidden_act, args.layer_norm_eps, args.initializer_range, args.item_size, max_seq_length = args.num_neighbors, device=args.device, loss_type=args.loss, use_pos=args.use_pos, input_cat_time_intervals=args.input_cat_time_intervals, output_cat_time_intervals=args.output_cat_time_intervals, output_cat_repeat_times=args.output_cat_repeat_times, num_output_layer=args.num_output_layer, emb_dropout_prob=args.emb_dropout_prob, skip_connection=args.skip_connection)
+    elif args.model_name in ['CRAFT_MAA']:
+        # CRAFT with Mass-Aware Attention (arXiv 2607.22781): CRAFT unchanged except the attention normalisation
+        dynamic_backbone = CRAFT_MAA(args.num_layers, args.num_heads, args.embedding_size, args.hidden_dropout, args.attn_dropout_prob, args.hidden_act, args.layer_norm_eps, args.initializer_range, args.item_size, max_seq_length = args.num_neighbors, device=args.device, loss_type=args.loss, use_pos=args.use_pos, input_cat_time_intervals=args.input_cat_time_intervals, output_cat_time_intervals=args.output_cat_time_intervals, output_cat_repeat_times=args.output_cat_repeat_times, num_output_layer=args.num_output_layer, emb_dropout_prob=args.emb_dropout_prob, skip_connection=args.skip_connection, maa_power=args.maa_power)
     elif args.model_name in ['CRAFTV2', 'CRAFTv2', 'craftv2']:
         top_k_intent = getattr(args, 'top_k_intent', args.num_neighbors)
         if top_k_intent > args.num_neighbors:
@@ -461,9 +467,11 @@ def get_model(args, train_data, node_raw_features, edge_raw_features, train_neig
             num_output_layer=args.num_output_layer,
             emb_dropout_prob=args.emb_dropout_prob
         )
-    elif args.model_name in ['CRAFTV12', 'CRAFTv12', 'craftv12']:
+    elif args.model_name in ['CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14']:
         # CRAFTV9 with test-time identity fold-in: same parameters and training as CRAFTV9
-        dynamic_backbone = CRAFTV12(
+        # (CRAFTV13 adds a test-time region-switch prior whose weight is picked on validation after training;
+        # CRAFTV14 adds a trained live-audience channel for the candidate)
+        dynamic_backbone = {'CRAFTV13': CRAFTV13, 'CRAFTV14': CRAFTV14}.get(args.model_name.upper(), CRAFTV12)(
             n_heads=args.num_heads,
             hidden_size=args.embedding_size,
             hidden_dropout_prob=args.hidden_dropout,
@@ -529,9 +537,14 @@ def get_model(args, train_data, node_raw_features, edge_raw_features, train_neig
         )
     else:
         raise ValueError(f"Wrong value for model_name {args.model_name}!")
-    if args.model_name in ['CRAFTV12', 'CRAFTv12', 'craftv12']:
+    if args.model_name in ['CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14']:
         # every node's links (only those before a prediction time are read) and the training cutoff, for fold-in
         dynamic_backbone.set_foldin_index(train_data=train_data, full_data=full_data)
+    if args.model_name in ['CRAFTV14', 'CRAFTv14', 'craftv14']:
+        dynamic_backbone.id_dropout = args.id_dropout
+    if args.model_name in ['CRAFTV13', 'CRAFTv13', 'craftv13']:
+        # communities of the training graph, for the region-switch prior (unused until its weight is set after training)
+        dynamic_backbone.set_region_index(train_data=train_data, seed=args.seed, logger=logger)
     if args.model_name in ['CRAFTV11', 'CRAFTv11', 'craftv11'] and args.staleness_simulation:
         # staleness of a candidate's learned identity: its links in the training data (what the embedding was fitted
         # on) against its links before the prediction time, counted on all edges (only earlier events are counted)
@@ -557,9 +570,9 @@ def get_model(args, train_data, node_raw_features, edge_raw_features, train_neig
         link_predictor = MergeLayer(input_dim1=args.output_dim, input_dim2=args.output_dim, hidden_dim=args.output_dim, output_dim=1)
     elif args.merge in ['mul']:
         link_predictor = MulMergeLayer(scale=args.scale)
-    if args.model_name in ['CRAFT', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'SASRec', 'SGNNHN']:
+    if args.model_name in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14', 'SASRec', 'SGNNHN']:
         dynamic_backbone.set_min_idx(src_min_idx=args.src_min_idx, dst_min_idx=args.dst_min_idx)
-    if args.model_name not in ['CRAFT', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12']:
+    if args.model_name not in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14']:
         model = nn.Sequential(dynamic_backbone, link_predictor)
     else:
         model = dynamic_backbone
@@ -699,6 +712,24 @@ if __name__ == "__main__":
         # load the best model
         early_stopping.load_checkpoint(model, map_location='cpu')
         model = convert_to_gpu(model, device=args.device)
+        if args.model_name in ['CRAFTV13', 'CRAFTv13', 'craftv13']:
+            # pick the region-prior weight by validation average precision (training never used it), then keep it for test
+            region_ap = {}
+            for weight in [0.0, 0.5, 1.0, 2.0, 4.0, 6.0, 8.0]:
+                model.region_weight = weight
+                _, region_val_metrics = evaluate_model_link_prediction(model_name=args.model_name, model=model,
+                                                                       neighbor_sampler=full_neighbor_sampler,
+                                                                       evaluate_idx_data_loader=val_idx_data_loader,
+                                                                       evaluate_neg_edge_sampler=val_neg_edge_sampler,
+                                                                       evaluate_data=val_data, loss_func=loss_func,
+                                                                       device=args.device, num_neighbors=args.num_neighbors,
+                                                                       time_gap=args.time_gap, mode='val', loss_type=args.loss,
+                                                                       full_data=full_data, collision_check=args.collision_check,
+                                                                       dataset_name=args.dataset_name)
+                region_ap[weight] = region_val_metrics['average_precision']
+                logger.info(f'region prior weight {weight}: validate average_precision {region_ap[weight]:.8f}')
+            model.region_weight = max(region_ap, key=region_ap.get)
+            logger.info(f'region prior weight chosen on validation: {model.region_weight}')
         # evaluate the best model
         logger.info(f'get final performance on dataset {args.dataset_name}...')
         test_metrics={}
