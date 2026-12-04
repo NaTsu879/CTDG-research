@@ -71,3 +71,6 @@ venv/
 env/
 ENV/
 *.egg-info/
+# third-party reference repositories (TAMI, TNCN), kept locally for comparison
+TAMI_temporal_graph/
+TNCN/
