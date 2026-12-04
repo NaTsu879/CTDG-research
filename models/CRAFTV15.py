@@ -32,19 +32,24 @@ class CRAFTV15(CRAFT):
     instead of exposure-normalised rates: [log1p(H), log1p(links of d in [t - w, t)), log1p(age of d / w)]. If the
     exposure version does not beat this control, the exposure signal is popularity in disguise.
 
+    Nested test (--risk_features both). The popularity scalars and the exposure scalars together, through the same
+    channel width; it differs from the control only by the three exposure inputs, so it measures what exposure adds
+    beyond popularity. (On uci, seed 0, exposure alone lost to the control by about 1.6 MRR at both windows.)
+
     Training is CRAFT's unchanged: the same negatives, BPR loss and per-dataset hyperparameters. All lookups read links
     strictly before the prediction time from a sorted event index on the device.
     """
 
     def __init__(self, *args, risk_features='exposure', **kwargs):
         """
-        :param risk_features: str, 'exposure' (the risk-set rates) or 'popularity' (the control of the same width)
+        :param risk_features: str, 'exposure' (the risk-set rates), 'popularity' (the control of the same width) or
+            'both' (popularity and exposure scalars, the nested test)
         (the other parameters are CRAFT's)
         """
         super(CRAFTV15, self).__init__(*args, **kwargs)
-        assert risk_features in ['exposure', 'popularity']
+        assert risk_features in ['exposure', 'popularity', 'both']
         self.risk_features = risk_features
-        self.num_risk_features = 3
+        self.num_risk_features = 6 if risk_features == 'both' else 3
         self.risk_norm = nn.BatchNorm1d(self.num_risk_features, affine=False)
         self.risk_projection = MLP(num_layers=1, input_dim=self.num_risk_features, hidden_dim=self.hidden_size,
                                    output_dim=self.hidden_size, dropout=self.hidden_dropout_prob, use_act=True)
@@ -132,7 +137,7 @@ class CRAFTV15(CRAFT):
         :param src_neighb_seq: Tensor, shape (batch_size, max_seq_length), ids in CRAFT's candidate space, 0 = padding
         :param neighbors_interact_times: Tensor, shape (batch_size, max_seq_length)
         :param cur_times: Tensor, shape (batch_size, )
-        :return: Tensor, shape (batch_size, num_candidates, 3)
+        :return: Tensor, shape (batch_size, num_candidates, num_risk_features)
         """
         index = self.risk_index
         times, window = index['times'], self.risk_window
@@ -143,12 +148,15 @@ class CRAFTV15(CRAFT):
         has_link = hi > lo
         last = torch.where(has_link, times[(hi - 1).clamp(min=0)], now)
 
-        if self.risk_features == 'popularity':
+        scalars = []
+        if self.risk_features in ['popularity', 'both']:
             _, hi_recent = self._range_before(nodes, now - window)
             recent = (hi - torch.maximum(hi_recent, lo)).double()
             first = torch.where(has_link, times[lo.clamp(max=times.numel() - 1)], now)
             age = (now - first).clamp(min=0.0) / window
-            return torch.stack([torch.log1p(hits), torch.log1p(recent), torch.log1p(age)], dim=-1).float()
+            scalars += [torch.log1p(hits), torch.log1p(recent), torch.log1p(age)]
+            if self.risk_features == 'popularity':
+                return torch.stack(scalars, dim=-1).float()
 
         # ---- exposure of d before t: complete segments of its earlier links plus the open one of its last link ----
         global_times, prefix = index['global_times'], index['prefix']
@@ -170,7 +178,8 @@ class CRAFTV15(CRAFT):
         exposed = ((at_risk | chosen) & valid).sum(-1).double()
         chosen = (chosen & valid).sum(-1).double()
         pair_rate = (chosen + rate) / (exposed + 1.0)
-        return torch.stack([torch.log1p(exposed), torch.log(pair_rate), torch.log(rate)], dim=-1).float()
+        scalars += [torch.log1p(exposed), torch.log(pair_rate), torch.log(rate)]
+        return torch.stack(scalars, dim=-1).float()
 
     def forward(self, src_neighb_seq, src_neighb_seq_len, neighbors_interact_times, cur_times, test_dst=None,
                 dst_last_update_times=None):
