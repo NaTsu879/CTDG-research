@@ -31,6 +31,7 @@ from models.CRAFT_MAA import CRAFT_MAA
 from models.CRAFTV9_POS import CRAFTV9_POS
 from models.CRAFTV10 import CRAFTV10
 from models.CRAFTV15 import CRAFTV15
+from models.CRAFTV16 import CRAFTV16
 from models.modules import MergeLayer, MulMergeLayer, BPRLoss
 from utils.utils import set_random_seed, convert_to_gpu, get_parameter_sizes, create_optimizer
 from utils.utils import get_neighbor_sampler, get_dst_neighbors, get_edge_directions, build_history_memory, build_covisit_index, NegativeEdgeSampler
@@ -44,7 +45,7 @@ from models.SASRec import SASRec
 from models.SGNNHN import SGNNHN
 def train_epoch(model, args, logger, epoch, train_idx_data_loader, train_neighbor_sampler, train_neg_edge_sampler, train_data, optimizer, loss_func, full_neighbor_sampler, val_data, val_idx_data_loader, val_neg_edge_sampler, full_data):
         model.train()
-        if args.model_name not in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV9_POS', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14', 'CRAFTV15']:
+        if args.model_name not in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV9_POS', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14', 'CRAFTV15', 'CRAFTV16']:
             model[0].set_neighbor_sampler(train_neighbor_sampler)
         
         if args.model_name in ['JODIE', 'DyRep', 'TGN']:
@@ -133,7 +134,7 @@ def train_epoch(model, args, logger, epoch, train_idx_data_loader, train_neighbo
                 batch_dst_node_embeddings = dst_node_embeddings[:len(pos_item)]
                 batch_neg_dst_node_embeddings = dst_node_embeddings[len(pos_item):]
                 batch_neg_src_node_embeddings = batch_src_node_embeddings
-            elif args.model_name in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV9_POS', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14', 'CRAFTV15']:
+            elif args.model_name in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV9_POS', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14', 'CRAFTV15', 'CRAFTV16']:
                 src_neighb_seq, src_neighb_edge_ids, src_neighb_interact_times = train_neighbor_sampler.get_historical_neighbors_left(node_ids=batch_src_node_ids, node_interact_times=batch_node_interact_times, num_neighbors=args.num_neighbors)
                 neighbor_num=(src_neighb_seq!=0).sum(axis=1)
                 if neighbor_num.sum() == 0:
@@ -173,7 +174,7 @@ def train_epoch(model, args, logger, epoch, train_idx_data_loader, train_neighbo
                                                                 **craftv5_inputs)
             else:
                 raise ValueError(f"Wrong value for model_name {args.model_name}!")
-            if args.model_name not in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV9_POS', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14', 'CRAFTV15']:
+            if args.model_name not in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV9_POS', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14', 'CRAFTV15', 'CRAFTV16']:
                 if args.loss in ['BPR']:
                     positive_probabilities = model[1](
                         input_1=batch_src_node_embeddings, input_2=batch_dst_node_embeddings).squeeze(dim=-1)
@@ -280,6 +281,9 @@ def get_model(args, train_data, node_raw_features, edge_raw_features, train_neig
         dynamic_backbone = SGNNHN(args.embedding_size, args.step, args.device, args.scale, args.item_size, args.dropout, args.num_neighbors, loss_type=args.loss)
     elif args.model_name in ['CRAFT']:
         dynamic_backbone = CRAFT(args.num_layers, args.num_heads, args.embedding_size, args.hidden_dropout, args.attn_dropout_prob, args.hidden_act, args.layer_norm_eps, args.initializer_range, args.item_size, max_seq_length = args.num_neighbors, device=args.device, loss_type=args.loss, use_pos=args.use_pos, input_cat_time_intervals=args.input_cat_time_intervals, output_cat_time_intervals=args.output_cat_time_intervals, output_cat_repeat_times=args.output_cat_repeat_times, num_output_layer=args.num_output_layer, emb_dropout_prob=args.emb_dropout_prob, skip_connection=args.skip_connection)
+    elif args.model_name in ['CRAFTV16']:
+        # diffusing interest mixture: no candidate-aware attention; --no_diffusion fixes every anchor's spread (ablation)
+        dynamic_backbone = CRAFTV16(n_heads=args.num_heads, hidden_size=args.embedding_size, hidden_dropout_prob=args.hidden_dropout, attn_dropout_prob=args.attn_dropout_prob, layer_norm_eps=args.layer_norm_eps, initializer_range=args.initializer_range, n_nodes=args.item_size, max_seq_length=args.num_neighbors, device=args.device, loss_type=args.loss, use_pos=args.use_pos, output_cat_time_intervals=args.output_cat_time_intervals, output_cat_repeat_times=args.output_cat_repeat_times, num_output_layer=args.num_output_layer, emb_dropout_prob=args.emb_dropout_prob, diffusion=not args.no_diffusion)
     elif args.model_name in ['CRAFTV15']:
         # CRAFT with a risk-set (exposure) channel; --risk_features popularity is the same-width popularity control
         dynamic_backbone = CRAFTV15(args.num_layers, args.num_heads, args.embedding_size, args.hidden_dropout, args.attn_dropout_prob, args.hidden_act, args.layer_norm_eps, args.initializer_range, args.item_size, max_seq_length = args.num_neighbors, device=args.device, loss_type=args.loss, use_pos=args.use_pos, input_cat_time_intervals=args.input_cat_time_intervals, output_cat_time_intervals=args.output_cat_time_intervals, output_cat_repeat_times=args.output_cat_repeat_times, num_output_layer=args.num_output_layer, emb_dropout_prob=args.emb_dropout_prob, skip_connection=args.skip_connection, risk_features=args.risk_features)
@@ -579,9 +583,9 @@ def get_model(args, train_data, node_raw_features, edge_raw_features, train_neig
         link_predictor = MergeLayer(input_dim1=args.output_dim, input_dim2=args.output_dim, hidden_dim=args.output_dim, output_dim=1)
     elif args.merge in ['mul']:
         link_predictor = MulMergeLayer(scale=args.scale)
-    if args.model_name in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV9_POS', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14', 'CRAFTV15', 'SASRec', 'SGNNHN']:
+    if args.model_name in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV9_POS', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14', 'CRAFTV15', 'CRAFTV16', 'SASRec', 'SGNNHN']:
         dynamic_backbone.set_min_idx(src_min_idx=args.src_min_idx, dst_min_idx=args.dst_min_idx)
-    if args.model_name not in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV9_POS', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14', 'CRAFTV15']:
+    if args.model_name not in ['CRAFT', 'CRAFT_MAA', 'CRAFTV2', 'CRAFTv2', 'craftv2', 'CRAFTV3', 'CRAFTv3', 'craftv3', 'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5', 'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7', 'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV9_POS', 'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14', 'CRAFTV15', 'CRAFTV16']:
         model = nn.Sequential(dynamic_backbone, link_predictor)
     else:
         model = dynamic_backbone
@@ -620,6 +624,8 @@ if __name__ == "__main__":
     if args.model_name in ['CRAFTV11', 'CRAFTv11', 'craftv11']:
         # each CRAFTV11 variant saves to its own folder
         postfix += f'_{args.identity_refresh}' + ('_stale' if args.staleness_simulation else '')
+    if args.model_name in ['CRAFTV16'] and args.no_diffusion:
+        postfix += '_nodiffusion'
     if args.model_name in ['CRAFTV15']:
         postfix += f'_{args.risk_features}_q{args.risk_window_quantile}'
     if args.version is not None:

@@ -103,6 +103,7 @@ def get_link_prediction_args(is_evaluation: bool = False):
     parser.add_argument('--num_refresh_neighbors', type=int, default=10, help="CRAFTV11: number of recent neighbours of each candidate used to refresh its identity")
     parser.add_argument('--maa_power', type=float, default=1.1, help='CRAFT_MAA: power p of the Lp normalisation of the attention weights (1 = softmax, i.e. CRAFT)')
     parser.add_argument('--id_dropout', type=float, default=0.0, help="CRAFTV14: in training, the share of candidates whose learned identity is replaced by their live audience, so the scorer learns to use the audience")
+    parser.add_argument('--no_diffusion', action='store_true', default=False, help="CRAFTV16 ablation: every anchor keeps a fixed spread instead of one growing with elapsed time")
     parser.add_argument('--risk_features', type=str, default='exposure', choices=['exposure', 'popularity', 'both'], help="CRAFTV15's risk channel: exposure-normalised hit rates ('exposure'), raw popularity, recent popularity and age of the same width ('popularity', the control), or both ('both', the nested test of what exposure adds beyond popularity)")
     parser.add_argument('--risk_window_quantile', type=float, default=0.5, help="CRAFTV15: a node is at risk while its last link is at most w old, w being this quantile of the gaps between a node's consecutive training links")
     parser.add_argument('--staleness_simulation', action='store_true', default=False, help="CRAFTV11: scale each candidate's learned identity by its staleness, links at the training cutoff / links now; in training the cutoff is simulated at a random time within the evaluation horizon")
@@ -292,7 +293,7 @@ def load_link_prediction_best_configs(args: argparse.Namespace):
                              'CRAFTV4', 'CRAFTv4', 'craftv4', 'CRAFTV5', 'CRAFTv5', 'craftv5',
                              'MYMODEL', 'MyModel', 'mymodel', 'CRAFTV7', 'CRAFTv7', 'craftv7',
                              'CRAFTV8', 'CRAFTv8', 'craftv8', 'CRAFTV9', 'CRAFTv9', 'craftv9', 'CRAFTV9_POS',
-                             'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14', 'CRAFTV15']:
+                             'CRAFTV10', 'CRAFTv10', 'craftv10', 'CRAFTV11', 'CRAFTv11', 'craftv11', 'CRAFTV12', 'CRAFTv12', 'craftv12', 'CRAFTV13', 'CRAFTv13', 'craftv13', 'CRAFTV14', 'CRAFTv14', 'craftv14', 'CRAFTV15', 'CRAFTV16']:
         # the per-dataset budget reported for CRAFT, shared by every CRAFT-family model so that they are all
         # trained under the same settings:
         # (num_neighbors, hidden_dropout, attn_dropout_prob, emb_dropout_prob, num_layers, batch_size, embedding_size)
